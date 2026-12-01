@@ -20,7 +20,8 @@ The original SST anomaly contains both interannual variability and the long-term
 Load the HadISST monthly SST dataset.
 
 ```python
-ds_file = repo_dir / "data_raw/HadISST_sst.nc"
+indir = Path('../../data_raw')
+ds_file = indir /HadISST_sst.nc"
 
 ds = xr.open_dataset(ds_file)
 
@@ -31,12 +32,7 @@ Mask land and missing values and rename the latitude and longitude coordinates t
 
 ```python
 sst = sst.where(sst > -100)
-
-sst = sst.rename({
-    "latitude": "lat",
-    "longitude": "lon"
-})
-
+sst = sst.rename({"latitude": "lat","longitude": "lon"})
 sst.attrs["units"] = "degC"
 ```
 
@@ -56,8 +52,7 @@ anom = calc_seasonal_anom(
     sst,
     window=12,
     end_month=12,
-    clim_period=[clim_start, clim_end]
-)
+    clim_period=[clim_start, clim_end])
 ```
 
 The monthly climatology is first removed from the SST field. A 12-month running mean ending in December is then used to obtain the annual mean anomaly for each year.
@@ -81,12 +76,10 @@ trend_end = "2020-12-31"
 anom_detrended, trend_line, slope_decade = linear_detrend(
     anom,
     trend_period=[trend_start, trend_end],
-    return_trend=True
-)
+    return_trend=True)
 ```
 
 The `linear_detrend()` function returns:
-
 - `anom_detrended`: annual SST anomalies after removing the fitted trend
 - `trend_line`: fitted linear trend evaluated over the full record
 - `slope_decade`: linear SST trend in degC per decade
@@ -117,7 +110,6 @@ lon1, lon2 = 120, 220
 ```
 
 This corresponds to:
-
 ```text
 20°N–20°S
 120°E–220°E
@@ -126,23 +118,13 @@ This corresponds to:
 Calculate cosine-latitude-weighted regional means for the original anomaly, detrended anomaly, and fitted trend.
 
 ```python
-reg_anom = regional_weighted_mean(
-    anom,
-    lat1, lat2,
-    lon1, lon2
-)
+reg_anom = regional_weighted_mean(anom, lat1, lat2, lon1, lon2)
 
-reg_detrended = regional_weighted_mean(
-    anom_detrended,
-    lat1, lat2,
-    lon1, lon2
-)
+reg_detrended = regional_weighted_mean(anom_detrended,
+    lat1, lat2, lon1, lon2)
 
-reg_trend = regional_weighted_mean(
-    trend_line,
-    lat1, lat2,
-    lon1, lon2
-)
+reg_trend = regional_weighted_mean(trend_line,
+    lat1, lat2, lon1, lon2)
 ```
 
 Cosine-latitude weighting accounts for the decreasing surface area represented by longitude–latitude grid cells toward higher latitudes.
@@ -150,13 +132,9 @@ Cosine-latitude weighting accounts for the decreasing surface area represented b
 The Tropical Pacific trend is also calculated in degC per decade.
 
 ```python
-_, _, reg_slope_decade = linear_detrend(
-    reg_anom,
-    trend_period=[trend_start, trend_end],
-    return_trend=True
-)
+_, _, reg_slope_decade = linear_detrend(reg_anom,
+    trend_period=[trend_start, trend_end], return_trend=True)
 ```
-
 The underscore `_` is used for returned variables that are not needed.
 
 ---
@@ -167,17 +145,12 @@ Select one year from both the original and detrended SST anomaly fields.
 
 ```python
 target_year = 1969
-
 anom_target = anom.sel(year=target_year)
-
 detrended_target = anom_detrended.sel(year=target_year)
 ```
-
 The corresponding Tropical Pacific mean values are also selected.
-
 ```python
 reg_anom_target = reg_anom.sel(year=target_year)
-
 reg_detrended_target = reg_detrended.sel(year=target_year)
 ```
 
@@ -187,32 +160,24 @@ Using the same year allows the effect of detrending on the SST anomaly pattern t
 
 ### 6. Plot the original and detrended SST anomaly maps
 
-Plot the annual mean SST anomaly using `contourf()`.
-
+Plot the annual mean SST anomaly.
 ```python
-cf1 = axes[0, 0].contourf(
-    lon_cyclic,
-    anom_target.lat,
-    anom_cyclic,
-    levels=levels,
-    cmap=cmap,
-    extend="both",
-    transform=ccrs.PlateCarree()
-)
+anom_cyclic_xr.plot(
+    ax=axes[0, 0],                # Map axes (row=0, column=0)
+    transform=ccrs.PlateCarree(),         # PlateCarree projection
+    cmap=cmap,              # colormap
+    levels=levels,            # Contour levels
+    cbar_kwargs={"label": "Annual Mean (July to June) SST Anomaly (C)"})
 ```
 
 Then plot the detrended anomaly using the same contour levels and colormap.
-
 ```python
-cf2 = axes[0, 1].contourf(
-    lon_cyclic,
-    detrended_target.lat,
-    detrended_cyclic,
-    levels=levels,
-    cmap=cmap,
-    extend="both",
-    transform=ccrs.PlateCarree()
-)
+detrended_cyclic_xr.plot(
+    ax=axes[0, 1],                # Map axes (row=0, column=1)
+    transform=ccrs.PlateCarree(),         # PlateCarree projection
+    cmap=cmap,              # colormap
+    levels=levels,            # Contour levels
+    cbar_kwargs={"label": "Detrended Annual Mean SST Anomaly (C)"})
 ```
 
 The same contour levels are important because both fields have the same units. This allows the magnitude and spatial structure of the original and detrended SST anomalies to be compared directly.
@@ -227,23 +192,11 @@ Plot the Tropical Pacific annual mean SST anomaly.
 
 ```python
 axes[1, 0].plot(
-    year,
-    reg_anom,
-    linewidth=1.5,
-    color="black",
-    label="Tropical Pacific annual anomaly"
-)
-```
-
-Add the fitted linear trend.
-
-```python
-axes[1, 0].plot(
-    year,
-    reg_trend,
-    linewidth=2.0,
-    color="red",
-    label=f"Trend = {float(reg_slope_decade):.2f} degC/decade"
+    reg_anom.year,                  # x-axis (time)
+    reg_anom,                  # regional annual anomaly
+    linewidth=1,        # line width
+    color="gray",          # line color
+    label="Regional Average"           # legend label
 )
 ```
 
@@ -265,18 +218,17 @@ Plot the Tropical Pacific detrended annual anomaly.
 
 ```python
 axes[1, 1].plot(
-    year,
-    reg_detrended,
-    linewidth=1.5,
-    color="black",
-    label="Tropical Pacific detrended annual anomaly"
+    reg_detrended.year,                  # x-axis (time)
+    reg_detrended,                  # regional detrended annual anomaly
+    linewidth=1,        # line width
+    color="gray",          # line color
+    label="Detrended regional average"           # legend label
 )
 ```
 
 After detrending, the fitted linear component has been removed.
 
 Conceptually,
-
 ```text
 Original anomaly
       ↓
