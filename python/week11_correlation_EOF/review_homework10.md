@@ -160,26 +160,37 @@ Therefore, each correlation map shows where DJF precipitation tends to vary with
 
 ### 7. Plot the precipitation correlation maps
 
-Extract the correlation map for each PC inside the plotting loop.
+Extract three correlation maps for each PC.
 
+# Select the first three EOF modes
 ```python
-cdat = cor_map.isel(
-    mode=mode
-)
-```
+dat1 = eof_map.isel(mode=0)
+dat2 = eof_map.isel(mode=1)
+dat3 = eof_map.isel(mode=2)
 
-Plot the correlations using a diverging colormap.
+dat1.plot.contourf(
+   ax=axes[1, 0],
+   transform=ccrs.PlateCarree(),
+   levels=levels,
+   cmap="RdBu_r",
+   extend="both",
+   add_colorbar=False)
 
-```python
-cf = ax_map.contourf(
-    cdat.lon,
-    cdat.lat,
-    cdat,
-    levels=levels,
-    cmap="BrBG",
-    extend="both",
-    transform=ccrs.PlateCarree(),
-)
+dat2.plot.contourf(
+   ax=axes[1, 1],
+   transform=ccrs.PlateCarree(),
+   levels=levels,
+   cmap="RdBu_r",
+   extend="both",
+   add_colorbar=False)
+
+dat3.plot.contourf(
+   ax=axes[1, 2],
+   transform=ccrs.PlateCarree(),
+   levels=levels,
+   cmap="RdBu_r",
+   extend="both",
+   add_colorbar=False)
 ```
 
 A diverging colormap is appropriate because correlation coefficients contain both positive and negative values.
