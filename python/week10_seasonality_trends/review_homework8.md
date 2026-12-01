@@ -42,11 +42,7 @@ Compute the January climatology using the 1991–2020 reference period.
 ```python
 ref = prate.sel(time=slice("1991-01-01", "2020-12-31"))
 
-jan_clim = (
-    ref.groupby("time.month")
-       .mean("time")
-       .sel(month=1)
-)
+jan_clim = (ref.groupby("time.month").mean("time").sel(month=1))
 ```
 
 The climatology represents the average January precipitation over the reference period.
@@ -59,7 +55,6 @@ Subtract the climatological January mean from the January 2026 precipitation.
 
 ```python
 jan_2026 = prate.sel(time="2026-01-01").squeeze()
-
 anom = jan_2026 - jan_clim
 ```
 
@@ -74,16 +69,10 @@ Choose a projection appropriate for the selected region.
 For Africa, the Robinson projection provides a balanced view because the continent spans both hemispheres.
 
 ```python
-ax = plt.axes(
-    projection=ccrs.Robinson(
-        central_longitude=20
-    )
-)
-
+ax = plt.axes(projection=ccrs.Robinson(central_longitude=20))
 ax.set_extent(
     [-30, 65, -50, 45],
-    crs=ccrs.PlateCarree()
-)
+    crs=ccrs.PlateCarree())
 ```
 
 ---
@@ -112,12 +101,13 @@ Use a diverging colormap because precipitation anomalies contain both positive a
 
 ```python
 clevs = np.arange(-5, 5.1, 0.5)
-
-anom.plot(
+p = anom.plot(
+    ax=ax,
+    transform=ccrs.PlateCarree(),
     cmap="BrBG",
     levels=clevs,
-    extend="both"
-)
+    extend="both",
+    cbar_kwargs={"label": "Precipitation Anomaly (mm/day)"})
 ```
 
 A labeled colorbar communicates the magnitude of the anomaly in **mm day⁻¹**.
