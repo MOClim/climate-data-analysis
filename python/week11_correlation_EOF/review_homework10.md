@@ -11,12 +11,14 @@ This review summarizes one possible solution for Homework 10. The objective was 
 Load the HadISST SST dataset and monthly precipitation dataset.
 
 ```python
-sst_file = repo_dir / "data_raw" / "HadISST_sst.nc"
+indir = Path('../../data_raw')
+sst_file = indir / "HadISST_sst.nc"
 
 ds_sst = xr.open_dataset(sst_file)
 sst = ds_sst["sst"]
 
-prc_file = repo_dir / "data_raw" / "prate.mon.mean.nc"
+indir = Path('../../data')
+prc_file = indir / "prate.mon.mean.nc"
 
 ds_prc = xr.open_dataset(prc_file)
 prc = ds_prc["prate"]
